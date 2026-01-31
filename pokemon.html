@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pokeweb</title>
+    <link rel="stylesheet" href="pokemon.css">
+</head>
+
+<body>
+    <div class="marco-pika">
+        <h1>Pokeweb</h1>
+         <input id="pokemonInput" type="text" placeholder="Nombre del Pokémon"> 
+    <button onclick="buscarPokemon()">Buscar</button>
+
+    <div class="card" id="card" style="display:none;">
+        <h2 id="pokeName"></h2>
+        <img id="pokeImg" alt="sprite">
+        <p><strong>Tipo:</strong> <span id="pokeType"></span></p>
+        <p><strong>Habilidades:</strong> <span id="pokeAbilities"></span></p>
+        <p><strong>Altura:</strong> <span id="pokeHeight"></span></p>
+        <p><strong>Peso:</strong> <span id="pokeWeight"></span></p>
+    </div>
+        </div>
+    
+   
+    <script>
+    const capitalize = (str) => {
+        if (!str) return '';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    };
+
+    async function buscarPokemon() {
+        const nombre = document.getElementById("pokemonInput").value.toLowerCase();
+        const card = document.getElementById("card");
+
+        if (!nombre) return;
+
+        try {
+            const resPokemon = await fetch(`https://pokeapi.co/api/v2/pokemon/${nombre}`);
+
+            if (!resPokemon.ok) {
+                throw new Error("Pokémon no encontrado");
+            }
+
+            const data = await resPokemon.json();
+            
+            const { name, sprites, types, abilities, height, weight } = data;
+
+            document.getElementById("pokeName").textContent = capitalize(name);
+            
+            document.getElementById("pokeImg").src = sprites.front_default;
+
+            document.getElementById("pokeType").textContent = 
+                types.map(t => capitalize(t.type.name)).join(", ");
+
+            document.getElementById("pokeAbilities").textContent = 
+                abilities.map(a => capitalize(a.ability.name)).join(", ");
+
+            document.getElementById("pokeHeight").textContent = (height / 10) + " m";
+            document.getElementById("pokeWeight").textContent = (weight / 10) + " kg";
+
+            card.style.display = "block";
+
+        }
+        catch (e) {
+            card.style.display = "none";
+            alert("No se encontró el Pokémon");
+            console.error(e);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const inputField = document.getElementById('pokemonInput');
+        
+        inputField.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                buscarPokemon();
+            }
+        });
+    });
+    </script>
+</body>
+</html>
